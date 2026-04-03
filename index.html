@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>737着陆计算器</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system, sans-serif}
+body{margin:0;padding:16px;background:#f4f4f6}
+.card{background:#fff;border-radius:16px;padding:20px;max-width:600px;margin:0 auto}
+h2{text-align:center;margin-top:0}
+.item{margin-bottom:14px}
+label{font-size:14px;font-weight:500;display:block;margin-bottom:4px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px #ccc solid;font-size:16px}
+button{width:100%;padding:14px;background:#007aff;color:#fff;border:none;border-radius:12px;font-size:16px;margin:10px 0}
+.res{font-size:20px;font-weight:bold;text-align:center;padding:16px;background:#e8f4ff;border-radius:12px;margin:10px 0}
+.log{font-size:13px;color:#666;padding:10px;background:#f8f8f8;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>737着陆距离计算器</h2>
+
+  <div class="item">
+    <label>机型</label>
+    <select id="model">
+      <option value="737-800-normal">737-800 标准</option>
+      <option value="737-800-short">737-800 短跑道</option>
+      <option value="737-8">737-8</option>
+    </select>
+  </div>
+
+  <div class="item">
+    <label>跑道状态</label>
+    <select id="cond">
+      <option value="dry">干跑道</option>
+      <option value="good">刹车好</option>
+      <option value="good-mid">好-中</option>
+      <option value="mid">中等</option>
+      <option value="mid-bad">中-差</option>
+      <option value="bad">差</option>
+    </select>
+  </div>
+
+  <div class="item">
+    <label>刹车模式</label>
+    <select id="brake">
+      <option value="max-man">最大人工</option>
+      <option value="max-auto">最大自动</option>
+      <option value="auto3" selected>自动3</option>
+      <option value="auto2">自动2</option>
+      <option value="auto1">自动1</option>
+    </select>
+  </div>
+
+  <div class="item">
+    <label>着陆重量 kg</label>
+    <input type="number" id="weight" value="55000">
+  </div>
+  <div class="item">
+    <label>机场标高 ft</label>
+    <input type="number" id="alt" value="0">
+  </div>
+  <div class="item">
+    <label>ISA 偏差 ℃</label>
+    <input type="number" id="isa" value="0">
+  </div>
+  <div class="item">
+    <label>风 顶风+ 顺风-</label>
+    <input type="number" id="wind" value="0">
+  </div>
+  <div class="item">
+    <label>跑道坡度 %</label>
+    <input type="number" id="slope" value="0" step="0.1">
+  </div>
+  <div class="item">
+    <label>VREF+ 节</label>
+    <input type="number" id="vref" value="0">
+  </div>
+  <div class="item">
+    <label>反推</label>
+    <select id="rev">
+      <option value="dual">双发</option>
+      <option value="single">单发</option>
+      <option value="none">无</option>
+    </select>
+  </div>
+  <div class="item">
+    <label>减速板</label>
+    <select id="sb">
+      <option value="auto" selected>自动</option>
+      <option value="manual">人工</option>
+    </select>
+  </div>
+
+  <button onclick="calc()">计算着陆距离</button>
+  <div class="res" id="result"></div>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+const data = {
+  "737-800-normal": {
+    "dry": {
+      "max-man":{base:1280,wt:[65,-65],alt:[25,35],wind:[-40,140],slope:[10,-10],tmp:[25,-25],spd:40,rev:[25,45]},
+      "max-auto":{base:1575,wt:[70,-75],alt:[35,40],wind:[-50,175],slope:[0,0],tmp:[35,-35],spd:65,rev:[0,5]},
+      "auto3":{base:2160,wt:[110,-125],alt:[50,70],wind:[-85,290],slope:[5,0],tmp:[60,-60],spd:110,rev:[0,0]},
+      "auto2":{base:2695,wt:[160,-175],alt:[75,105],wind:[-115,395],slope:[35,-45],tmp:[75,-75],spd:110,rev:[70,70]},
+      "auto1":{base:2955,wt:[190,-205],alt:[90,120],wind:[-140,465],slope:[75,-85],tmp:[80,-80],spd:100,rev:[225,335]}
+    }
+  },
+  "737-800-short": {
+    "dry": {
+      "max-man":{base:1250,wt:[70,-65],alt:[25,30],wind:[-40,140],slope:[10,-10],tmp:[25,-25],spd:40,rev:[15,40]},
+      "max-auto":{base:1555,wt:[70,-75],alt:[30,40],wind:[-50,165],slope:[0,0],tmp:[35,-35],spd:65,rev:[0,5]},
+      "auto3":{base:2130,wt:[115,-120],alt:[50,70],wind:[-85,280],slope:[0,-5],tmp:[50,-50],spd:100,rev:[0,0]},
+      "auto2":{base:2615,wt:[160,-165],alt:[75,100],wind:[-115,385],slope:[35,-45],tmp:[70,-70],spd:100,rev:[90,90]},
+      "auto1":{base:2850,wt:[185,-195],alt:[85,115],wind:[-130,455],slope:[75,-80],tmp:[80,-80],spd:90,rev:[215,345]}
+    }
+  },
+  "737-8": {
+    "dry": {
+      "max-man":{base:1365,wt:[80,-85],alt:[35,45],wind:[-65,210],slope:[15,-15],tmp:[35,-35],spd:65,rev:[20,35]},
+      "max-auto":{base:1535,wt:[85,-95],alt:[40,50],wind:[-70,225],slope:[5,0],tmp:[40,-40],spd:80,rev:[5,10]},
+      "auto3":{base:2050,wt:[120,-140],alt:[60,75],wind:[-100,335],slope:[0,0],tmp:[60,-60],spd:125,rev:[0,0]},
+      "auto2":{base:2570,wt:[165,-185],alt:[80,105],wind:[-135,445],slope:[15,-35],tmp:[80,-80],spd:130,rev:[35,35]},
+      "auto1":{base:2830,wt:[195,-210],alt:[95,125],wind:[-155,515],slope:[60,-75],tmp:[90,-90],spd:125,rev:[200,255]}
+    }
+  }
+};
+
+function calc() {
+  const m = document.getElementById('model').value;
+  const c = document.getElementById('cond').value;
+  const bk = document.getElementById('brake').value;
+  const d = data[m]?.[c]?.[bk];
+  if (!d) { document.getElementById('result').innerText = '参数无效'; return; }
+
+  const w = +document.getElementById('weight').value;
+  const alt = +document.getElementById('alt').value;
+  const isa = +document.getElementById('isa').value;
+  const wind = +document.getElementById('wind').value;
+  const slope = +document.getElementById('slope').value;
+  const vref = +document.getElementById('vref').value;
+  const rev = document.getElementById('rev').value;
+  const sb = document.getElementById('sb').value;
+
+  let res = d.base;
+  const log = [];
+  log.push(`基准 ${d.base}m`);
+
+  const wd = (w - 65000) / 5000;
+  const wv = wd > 0 ? wd * d.wt[0] : wd * Math.abs(d.wt[1]);
+  res += wv; log.push(`重量 ${wv.toFixed(1)}`);
+
+  const av = alt <= 8000 ? (alt/1000)*d.alt[0] : (8000/1000)*d.alt[0] + ((alt-8000)/1000)*d.alt[1];
+  res += av; log.push(`标高 ${av.toFixed(1)}`);
+
+  const tv = (isa/10) * (isa > 0 ? d.tmp[0] : d.tmp[1]);
+  res += tv; log.push(`温度 ${tv.toFixed(1)}`);
+
+  const wv2 = (wind/10) * (wind >= 0 ? d.wind[0] : d.wind[1]);
+  res += wv2; log.push(`风 ${wv2.toFixed(1)}`);
+
+  const sv = slope * (slope > 0 ? d.slope[0] : -d.slope[1]);
+  res += sv; log.push(`坡度 ${sv.toFixed(1)}`);
+
+  const spv = (vref/5)*d.spd;
+  res += spv; log.push(`VREF ${spv.toFixed(1)}`);
+
+  let rv = 0;
+  if (rev === 'single') rv = d.rev[0];
+  if (rev === 'none') rv = d.rev[1];
+  res += rv; log.push(`反推 ${rv}`);
+
+  let sbv = 0;
+  if (sb === 'manual') sbv = bk === 'max-man' ? 70 : 65;
+  res += sbv; log.push(`减速板 ${sbv}`);
+
+  document.getElementById('result').innerText = `着陆距离：${res.toFixed(1)} 米`;
+  document.getElementById('log').innerText = log.join(' · ');
+}
+window.onload = calc;
+</script>
+</body>
+</html>
