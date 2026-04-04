@@ -127,27 +127,27 @@ select {
   <div class="input-grid">
     <div class="input-item">
       <label>着陆重量 kg</label>
-      <input type="text" inputmode="numeric" id="weight" value="65000" onclick="this.select()">
+      <input type="text" id="weight" value="65000" onclick="this.select()">
     </div>
     <div class="input-item">
       <label>气压高度 ft</label>
-      <input type="text" inputmode="numeric" id="alt" value="0" onclick="this.select()">
+      <input type="text" id="alt" value="0" onclick="this.select()">
     </div>
     <div class="input-item">
       <label>ISA 偏差 ℃</label>
-      <input type="text" inputmode="numeric" id="isa" value="0" onclick="this.select()">
+      <input type="text" id="isa" value="0" onclick="this.select()">
     </div>
     <div class="input-item">
-      <label>风速 kt 顶风+</label>
-      <input type="text" inputmode="numeric" id="wind" value="0" onclick="this.select()">
+      <label>风速 kt 顶风+/顺风-</label>
+      <input type="text" id="wind" value="0" onclick="this.select()">
     </div>
     <div class="input-item">
-      <label>跑道坡度 %</label>
-      <input type="text" inputmode="numeric" id="slope" value="0" onclick="this.select()">
+      <label>跑道坡度 % 上坡-/下坡+</label>
+      <input type="text" id="slope" value="0" onclick="this.select()">
     </div>
     <div class="input-item">
       <label>VREF 偏差 kt</label>
-      <input type="text" inputmode="numeric" id="vref" value="0" onclick="this.select()">
+      <input type="text" id="vref" value="0" onclick="this.select()">
     </div>
   </div>
 
@@ -247,7 +247,7 @@ function fmt(n) {
   return n >= 0 ? '+' + n.toFixed(1) : n.toFixed(1);
 }
 
-window.onload = calc;
+window.onload = calc();
 </script>
 </body>
 </html>
