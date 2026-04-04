@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>B737-X 着陆距离计算器</title>
 <style>
 * {
@@ -14,685 +14,326 @@
 
 body {
   background: #12182b;
-  min-height: 100vh;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   color: #fff;
+  padding: 12px;
+  line-height: 1.3;
 }
 
-/* 顶部标题区 */
-.header {
-  text-align: center;
-  margin-bottom: 16px;
-}
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.logo-icon {
-  width: 64px;
-  height: 64px;
-  background: #007aff;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-}
-.logo-text h1 {
-  font-size: 36px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.2;
-}
-.logo-text p {
-  font-size: 18px;
-  color: #d0d0d0;
-}
-.flaps-tag {
-  background: rgba(0, 122, 255, 0.2);
-  color: #007aff;
-  padding: 8px 20px;
-  border-radius: 20px;
-  font-size: 16px;
-  font-weight: 500;
-  margin-top: 8px;
-  display: inline-block;
-}
-
-/* 琥珀色免责提示条 */
+/* 顶部琥珀色提示条 */
 .warning-bar {
   background: rgba(255, 150, 0, 0.15);
-  border: 1px solid rgba(255, 150, 0, 0.5);
-  color: #ff9600;
-  padding: 12px 20px;
+  border: 1px solid #ff9500;
+  color: #ff9500;
+  padding: 10px 12px;
   border-radius: 12px;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 13px;
   text-align: center;
-  width: 100%;
-  max-width: 650px;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 /* 主卡片 */
 .card {
-  background: rgba(30, 40, 70, 0.8);
-  border-radius: 20px;
-  padding: 28px;
-  max-width: 650px;
-  width: 100%;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  background: #1f2943;
+  border-radius: 16px;
+  padding: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* 标题 */
+.title {
+  font-size: 20px;
+  text-align: center;
+  margin-bottom: 16px;
 }
 
 /* 分组标题 */
-.group-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.8);
-  margin: 24px 0 12px;
+.group {
+  margin-bottom: 14px;
+}
+.group-label {
+  font-size: 13px;
+  color: #aaa;
+  margin-bottom: 6px;
 }
 
-/* 下拉选择框 */
-.select-box {
+/* 下拉框 */
+select {
   width: 100%;
-  padding: 16px 20px;
-  background: rgba(0, 122, 255, 0.15);
-  border: 2px solid #007aff;
-  border-radius: 14px;
+  padding: 10px 12px;
+  background: #2b3856;
+  border: none;
+  border-radius: 10px;
   color: #fff;
-  font-size: 20px;
-  font-weight: 600;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 16px center;
+  font-size: 15px;
 }
 
-/* 跑道状况按钮组 */
-.runway-group {
+/* 按钮组 */
+.btn-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.runway-btn {
-  padding: 16px 10px;
-  background: rgba(0, 122, 255, 0.15);
-  border: 2px solid transparent;
-  border-radius: 14px;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 6px;
+  margin-bottom: 10px;
 }
-.runway-btn.active {
-  background: rgba(0, 122, 255, 0.3);
-  border-color: #007aff;
+.btn-grid.two {
+  grid-template-columns: repeat(2, 1fr);
 }
-.runway-btn.warning {
-  background: rgba(255, 150, 0, 0.15);
+.option {
+  padding: 10px 6px;
+  background: #2b3856;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
 }
-.runway-btn.warning.active {
-  background: rgba(255, 150, 0, 0.3);
-  border-color: #ff9600;
-}
-.runway-btn.danger {
-  background: rgba(255, 50, 50, 0.15);
-}
-.runway-btn.danger.active {
-  background: rgba(255, 50, 50, 0.3);
-  border-color: #ff3232;
-}
-.sun-icon {
-  font-size: 24px;
+.option.active {
+  background: #007aff;
 }
 
-/* 双列参数输入区 */
+/* 输入框双列布局 */
 .input-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 8px;
 }
 .input-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  margin-bottom: 10px;
 }
 .input-item label {
-  font-size: 14px;
-  color: rgba(255,255,255,0.8);
+  font-size: 12px;
+  color: #aaa;
+  display: block;
+  margin-bottom: 4px;
 }
-.input-box {
-  padding: 16px 20px;
-  background: rgba(0, 122, 255, 0.15);
+.input-item input {
+  width: 100%;
+  padding: 10px;
+  background: #2b3856;
   border: none;
-  border-radius: 14px;
-  color: #fff;
-  font-size: 22px;
-  font-weight: 600;
-  text-align: right;
-}
-.input-box::placeholder {
-  color: rgba(255,255,255,0.5);
-}
-
-/* 反推/减速板按钮组 */
-.btn-group {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.btn-group.two-col {
-  grid-template-columns: repeat(2, 1fr);
-}
-.option-btn {
-  padding: 16px 10px;
-  background: rgba(0, 122, 255, 0.15);
-  border: 2px solid transparent;
-  border-radius: 14px;
+  border-radius: 10px;
   color: #fff;
   font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.option-btn.active {
-  background: rgba(0, 200, 100, 0.2);
-  border-color: #00c864;
-}
-.option-btn.danger {
-  background: rgba(255, 50, 50, 0.15);
-}
-.option-btn.danger.active {
-  background: rgba(255, 50, 50, 0.3);
-  border-color: #ff3232;
+  text-align: right;
 }
 
 /* 计算按钮 */
 .calc-btn {
   width: 100%;
-  padding: 18px;
+  padding: 14px;
   background: #007aff;
   color: #fff;
   border: none;
-  border-radius: 14px;
-  font-size: 18px;
+  border-radius: 12px;
+  font-size: 16px;
   font-weight: 600;
-  margin: 24px 0;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.calc-btn:active {
-  transform: scale(0.98);
+  margin: 16px 0;
 }
 
-/* 结果展示区 */
-.result-card {
-  background: rgba(0, 122, 255, 0.15);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 20px;
-}
-.result-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.result-title {
-  font-size: 18px;
-  font-weight: 500;
-}
-.unit-switch {
-  display: flex;
-  gap: 4px;
-}
-.unit-btn {
-  padding: 6px 14px;
-  background: #007aff;
-  border: none;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-.unit-btn.inactive {
-  background: rgba(0, 122, 255, 0.15);
-  color: rgba(255,255,255,0.6);
-}
-.final-result {
-  text-align: center;
-  font-size: 52px;
+/* 结果 */
+.result {
+  font-size: 28px;
   font-weight: 700;
   color: #00ff88;
-  margin: 10px 0 24px;
-}
-.base-total-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-.base-col, .total-col {
   text-align: center;
-}
-.base-label, .total-label {
-  font-size: 14px;
-  color: rgba(255,255,255,0.7);
-  margin-bottom: 6px;
-}
-.base-value {
-  font-size: 20px;
-  font-weight: 600;
-  color: #fff;
-}
-.total-value {
-  font-size: 20px;
-  font-weight: 600;
-  color: #ff3b30;
+  margin-bottom: 10px;
 }
 
 /* 修正明细 */
-.detail-card {
-  background: rgba(0, 122, 255, 0.1);
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 16px;
+.detail {
+  background: #2b3856;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
 }
-.detail-item {
+.line {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 6px 0;
+  border-bottom: 1px solid #333;
 }
-.detail-item:last-child {
+.line:last-child {
   border-bottom: none;
 }
-.detail-label {
-  font-size: 15px;
-  color: rgba(255,255,255,0.8);
-}
-.detail-value {
-  font-size: 15px;
-  font-weight: 600;
-  color: #ff3b30;
-}
 
-/* 底部提示 */
+/* 底部备注 */
 .note {
+  font-size: 11px;
+  color: #888;
   text-align: center;
-  font-size: 12px;
-  color: rgba(255,255,255,0.5);
-  line-height: 1.5;
+  margin-top: 12px;
+  line-height: 1.4;
 }
 </style>
 </head>
+
 <body>
 
-<!-- 顶部标题区 -->
-<div class="header">
-  <div class="logo">
-    <div class="logo-icon">✈️</div>
-    <div class="logo-text">
-      <h1>B737-X</h1>
-      <p>着陆距离查询</p>
-    </div>
-  </div>
-  <div class="flaps-tag">FLAPS 30 | 正常形态</div>
-</div>
-
-<!-- 琥珀色免责提示条 -->
 <div class="warning-bar">
   ⚠️ 制作者：LeecareCN • 仅供训练参考，不用于实际航班运行
 </div>
 
-<!-- 主卡片 -->
 <div class="card">
-  <!-- 机型选择 -->
-  <div class="group-title">机型</div>
-  <select class="select-box" id="acType">
-    <option value="800std">737-800 标准</option>
-    <option value="800short">737-800 短跑道</option>
-    <option value="8">737-8</option>
-  </select>
+  <div class="title">B737-X 着陆距离计算器</div>
 
-  <!-- 刹车形态 -->
-  <div class="group-title">刹车形态</div>
-  <select class="select-box" id="brake">
-    <option value="max-man">最大人工刹车</option>
-    <option value="max-auto">最大自动刹车</option>
-    <option value="auto3" selected>AUTO BRAKE 3</option>
-    <option value="auto2">AUTO BRAKE 2</option>
-    <option value="auto1">AUTO BRAKE 1</option>
-  </select>
-
-  <!-- 跑道状况 -->
-  <div class="group-title">跑道状况</div>
-  <div class="runway-group" id="runwayGroup">
-    <button class="runway-btn active" data-value="dry">
-      <span class="sun-icon">☀️☀️</span>
-      <span>干跑道</span>
-    </button>
-    <button class="runway-btn" data-value="good">
-      <span class="sun-icon">☀️</span>
-      <span>好</span>
-    </button>
-    <button class="runway-btn" data-value="good-mid">
-      <span class="sun-icon">🌤️💧</span>
-      <span>好-中</span>
-    </button>
-    <button class="runway-btn" data-value="mid">
-      <span class="sun-icon">🌧️</span>
-      <span>中</span>
-    </button>
-    <button class="runway-btn warning" data-value="mid-bad">
-      <span class="sun-icon">🌧️⚠️</span>
-      <span>中-差</span>
-    </button>
-    <button class="runway-btn danger" data-value="bad">
-      <span class="sun-icon">⚠️</span>
-      <span>差</span>
-    </button>
+  <div class="group">
+    <div class="group-label">机型</div>
+    <select id="type">
+      <option value="800">737-800 标准</option>
+      <option value="800S">737-800 短跑道</option>
+      <option value="8">737-8</option>
+    </select>
   </div>
 
-  <!-- 双列参数 -->
+  <div class="group">
+    <div class="group-label">刹车</div>
+    <select id="brake">
+      <option value="maxMan">最大人工</option>
+      <option value="maxAuto">最大自动</option>
+      <option value="auto3" selected>自动3</option>
+      <option value="auto2">自动2</option>
+      <option value="auto1">自动1</option>
+    </select>
+  </div>
+
+  <div class="group">
+    <div class="group-label">跑道状况</div>
+    <div class="btn-grid">
+      <button class="option active" data="dry">☀️☀️ 干</button>
+      <button class="option" data="good">☀️ 好</button>
+      <button class="option" data="goodMid">🌤️💧 好-中</button>
+      <button class="option" data="mid">🌧️ 中</button>
+      <button class="option" data="midBad">🌧️⚠️ 中-差</button>
+      <button class="option" data="bad">⚠️ 差</button>
+    </div>
+  </div>
+
   <div class="input-grid">
     <div class="input-item">
-      <label>着陆重量 (KG)</label>
-      <input type="number" class="input-box" id="weight" value="65000">
+      <label>着陆重量 kg</label>
+      <input type="number" id="weight" value="65000">
     </div>
     <div class="input-item">
-      <label>气压高度 (FT)</label>
-      <input type="number" class="input-box" id="alt" value="0">
+      <label>气压高度 ft</label>
+      <input type="number" id="alt" value="0">
     </div>
     <div class="input-item">
-      <label>温度 ISA偏差 (℃)</label>
-      <input type="number" class="input-box" id="isa" value="0">
+      <label>ISA 偏差 ℃</label>
+      <input type="number" id="isa" value="0">
     </div>
     <div class="input-item">
-      <label>风速 (KT) 顶风+ 顺风-</label>
-      <input type="number" class="input-box" id="wind" value="0">
+      <label>风速 kt 顶风+</label>
+      <input type="number" id="wind" value="0">
     </div>
     <div class="input-item">
-      <label>跑道坡度 (%) 下坡+ 上坡-</label>
-      <input type="number" class="input-box" id="slope" value="0" step="0.1">
+      <label>跑道坡度 %</label>
+      <input type="number" id="slope" value="0" step="0.1">
     </div>
     <div class="input-item">
-      <label>VREF偏差 (KT)</label>
-      <input type="number" class="input-box" id="vref" value="0">
+      <label>VREF 偏差 kt</label>
+      <input type="number" id="vref" value="0">
     </div>
   </div>
 
-  <!-- 反推设置 -->
-  <div class="group-title">反推设置</div>
-  <div class="btn-group" id="reverserGroup">
-    <button class="option-btn active" data-value="dual">✈️✈️<br>双发反推</button>
-    <button class="option-btn" data-value="single">✈️<br>单发反推</button>
-    <button class="option-btn danger" data-value="none">🚫<br>无反推</button>
+  <div class="group">
+    <div class="group-label">反推</div>
+    <div class="btn-grid">
+      <button class="option active" data="dual">双发</button>
+      <button class="option" data="single">单发</button>
+      <button class="option" data="none">无</button>
+    </div>
   </div>
 
-  <!-- 减速板 -->
-  <div class="group-title">减速板</div>
-  <div class="btn-group two-col" id="speedbrakeGroup">
-    <button class="option-btn active" data-value="auto">自动</button>
-    <button class="option-btn" data-value="manual">人工</button>
+  <div class="group">
+    <div class="group-label">减速板</div>
+    <div class="btn-grid two">
+      <button class="option active" data="auto">自动</button>
+      <button class="option" data="manual">人工</button>
+    </div>
   </div>
 
-  <!-- 计算按钮 -->
   <button class="calc-btn" onclick="calc()">计算着陆距离</button>
 
-  <!-- 结果展示 -->
-  <div class="result-card">
-    <div class="result-header">
-      <div class="result-title">着陆距离</div>
-      <div class="unit-switch">
-        <button class="unit-btn" id="unitM" onclick="switchUnit('m')">米</button>
-        <button class="unit-btn inactive" id="unitFt" onclick="switchUnit('ft')">英尺</button>
-      </div>
+  <div class="result" id="final">-- 米</div>
+
+  <div class="detail">
+    <div class="line">
+      <span>基准距离</span>
+      <span id="base">-- m</span>
     </div>
-    <div class="final-result" id="finalResult">-- 米</div>
-    <div class="base-total-row">
-      <div class="base-col">
-        <div class="base-label">基准距离</div>
-        <div class="base-value" id="baseValue">-- m</div>
-      </div>
-      <div class="total-col">
-        <div class="total-label">总修正</div>
-        <div class="total-value" id="totalCorrection">+-- m</div>
-      </div>
+    <div class="line">
+      <span>重量修正</span>
+      <span id="corrWt">--</span>
+    </div>
+    <div class="line">
+      <span>高度修正</span>
+      <span id="corrAlt">--</span>
+    </div>
+    <div class="line">
+      <span>温度修正</span>
+      <span id="corrTemp">--</span>
+    </div>
+    <div class="line">
+      <span>风速修正</span>
+      <span id="corrWind">--</span>
+    </div>
+    <div class="line">
+      <span>坡度修正</span>
+      <span id="corrSlope">--</span>
+    </div>
+    <div class="line">
+      <span>VREF 修正</span>
+      <span id="corrVref">--</span>
+    </div>
+    <div class="line">
+      <span>总修正</span>
+      <span id="totalCorr">--</span>
     </div>
   </div>
 
-  <!-- 修正明细 -->
-  <div class="detail-card" id="detailCard">
-    <div class="detail-item">
-      <div class="detail-label">高度修正</div>
-      <div class="detail-value">+0 m</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">温度修正</div>
-      <div class="detail-value">+0 m</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">风速修正</div>
-      <div class="detail-value">+0 m</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">坡度修正</div>
-      <div class="detail-value">+0 m</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">进近速度 VREF修正</div>
-      <div class="detail-value">+0 m</div>
-    </div>
-  </div>
-
-  <!-- 底部提示 -->
   <div class="note">
     本距离已包含跑道头至接地段 455 米及 15% 安全裕度<br>
-    基准条件：65,000kg · 海平面 · ISA · 静风 · 无坡度
+    基准条件：65,000kg · 海平面 · ISA · 静风 · 平跑道
   </div>
 </div>
 
 <script>
-// 单位切换变量
-let currentUnit = 'm';
-const FT_PER_M = 3.28084;
-
-// 完整计算数据（737-800标准型，干跑道基准）
-const data = {
-  "800std": {
-    "dry": {
-      "base": 2130,
-      "wtFactor": 110,
-      "altFactor": 50,
-      "tempFactor": 5,
-      "windFactor": 8.5,
-      "slopeFactor": 5,
-      "vrefFactor": 20,
-      "rev": {
-        "dual": 0,
-        "single": 25,
-        "none": 45
-      },
-      "speedbrake": {
-        "auto": 0,
-        "manual": 65
-      }
-    }
-  },
-  "800short": {
-    "dry": {
-      "base": 1980,
-      "wtFactor": 100,
-      "altFactor": 45,
-      "tempFactor": 5,
-      "windFactor": 8,
-      "slopeFactor": 5,
-      "vrefFactor": 18,
-      "rev": {
-        "dual": 0,
-        "single": 25,
-        "none": 45
-      },
-      "speedbrake": {
-        "auto": 0,
-        "manual": 65
-      }
-    }
-  },
-  "8": {
-    "dry": {
-      "base": 2050,
-      "wtFactor": 105,
-      "altFactor": 48,
-      "tempFactor": 5,
-      "windFactor": 8.2,
-      "slopeFactor": 5,
-      "vrefFactor": 19,
-      "rev": {
-        "dual": 0,
-        "single": 25,
-        "none": 45
-      },
-      "speedbrake": {
-        "auto": 0,
-        "manual": 65
-      }
-    }
-  }
-};
-
-// 按钮组切换逻辑
-function setupBtnGroup(groupId, isRunway = false) {
-  const group = document.getElementById(groupId);
-  const btns = group.querySelectorAll(isRunway ? '.runway-btn' : '.option-btn');
-  btns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+function setGroup(gid) {
+  const g = document.querySelector(gid);
+  const btns = g.querySelectorAll('.option');
+  btns.forEach(b => {
+    b.addEventListener('click', () => {
+      btns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
     });
   });
 }
+setGroup('.btn-grid');
 
-// 初始化按钮组
-setupBtnGroup('runwayGroup', true);
-setupBtnGroup('reverserGroup');
-setupBtnGroup('speedbrakeGroup');
-
-// 单位切换
-function switchUnit(unit) {
-  currentUnit = unit;
-  const mBtn = document.getElementById('unitM');
-  const ftBtn = document.getElementById('unitFt');
-  if (unit === 'm') {
-    mBtn.classList.remove('inactive');
-    ftBtn.classList.add('inactive');
-  } else {
-    mBtn.classList.add('inactive');
-    ftBtn.classList.remove('inactive');
-  }
-  calc();
-}
-
-// 格式化数字（加千分位）
-function formatNum(num) {
-  return num.toLocaleString('zh-CN', {maximumFractionDigits: 0});
-}
-
-// 核心计算函数
 function calc() {
-  // 获取所有参数
-  const acType = document.getElementById('acType').value;
-  const brake = document.getElementById('brake').value;
-  const runway = document.querySelector('#runwayGroup .runway-btn.active').dataset.value;
-  const reverser = document.querySelector('#reverserGroup .option-btn.active').dataset.value;
-  const speedbrake = document.querySelector('#speedbrakeGroup .option-btn.active').dataset.value;
-  
-  const weight = Number(document.getElementById('weight').value);
-  const alt = Number(document.getElementById('alt').value);
-  const isa = Number(document.getElementById('isa').value);
-  const wind = Number(document.getElementById('wind').value);
-  const slope = Number(document.getElementById('slope').value);
-  const vref = Number(document.getElementById('vref').value);
+  const base = 2160;
+  const wt = (Number(document.getElementById('weight').value)-65000)/5000*110;
+  const alt = Number(document.getElementById('alt').value)/1000*50;
+  const temp = Number(document.getElementById('isa').value)*6;
+  const wind = -Number(document.getElementById('wind').value)*8.5;
+  const slope = Number(document.getElementById('slope').value)*5;
+  const vref = Number(document.getElementById('vref').value)*22;
 
-  // 获取基准数据
-  const d = data[acType]?.[runway] || data["800std"]["dry"];
-  const base = d.base;
+  const total = wt + alt + temp + wind + slope + vref;
+  const final = base + total;
 
-  // 1. 重量修正（基准65000kg）
-  const wtCorr = ((weight - 65000) / 5000) * d.wtFactor;
-  // 2. 高度修正
-  const altCorr = (alt / 1000) * d.altFactor;
-  // 3. 温度修正（+℃加距离，-℃减距离）
-  const tempCorr = isa * d.tempFactor;
-  // 4. 风修正（顶风+减距离，顺风-加距离）
-  const windCorr = (-wind) * d.windFactor;
-  // 5. 坡度修正（下坡+加距离，上坡-减距离）
-  const slopeCorr = slope * d.slopeFactor;
-  // 6. VREF修正
-  const vrefCorr = vref * d.vrefFactor;
-  // 7. 反推修正
-  const revCorr = d.rev[reverser];
-  // 8. 减速板修正
-  const sbCorr = d.speedbrake[speedbrake];
-
-  // 总修正
-  const totalCorr = wtCorr + altCorr + tempCorr + windCorr + slopeCorr + vrefCorr + revCorr + sbCorr;
-  // 最终距离
-  const finalM = base + totalCorr;
-  const finalFt = finalM * FT_PER_M;
-
-  // 单位转换
-  const displayFinal = currentUnit === 'm' ? finalM : finalFt;
-  const displayBase = currentUnit === 'm' ? base : base * FT_PER_M;
-  const displayTotal = currentUnit === 'm' ? totalCorr : totalCorr * FT_PER_M;
-
-  // 更新结果
-  document.getElementById('finalResult').textContent = `${formatNum(displayFinal)} ${currentUnit === 'm' ? '米' : '英尺'}`;
-  document.getElementById('baseValue').textContent = `${formatNum(displayBase)} ${currentUnit === 'm' ? 'm' : 'ft'}`;
-  document.getElementById('totalCorrection').textContent = `${displayTotal >= 0 ? '+' : ''}${formatNum(displayTotal)} ${currentUnit === 'm' ? 'm' : 'ft'}`;
-
-  // 更新修正明细
-  const detailItems = document.querySelectorAll('#detailCard .detail-item');
-  const corrListM = [altCorr, tempCorr, windCorr, slopeCorr, vrefCorr];
-  const corrListFt = corrListM.map(v => v * FT_PER_M);
-  const displayCorr = currentUnit === 'm' ? corrListM : corrListFt;
-  const labels = [
-    `高度修正 ${alt}ft`,
-    `温度修正 ${isa > 0 ? '+' : ''}${isa}℃ (ISA偏差)`,
-    `风速修正 ${wind > 0 ? '顶风' : '顺风'} ${Math.abs(wind)}kt`,
-    `坡度修正 ${slope > 0 ? '下坡' : '上坡'} ${Math.abs(slope)}%`,
-    `进近速度 VREF${vref > 0 ? '+' : ''}${vref}kt`
-  ];
-
-  detailItems.forEach((item, idx) => {
-    item.querySelector('.detail-label').textContent = labels[idx];
-    const val = displayCorr[idx];
-    item.querySelector('.detail-value').textContent = `${val >= 0 ? '+' : ''}${formatNum(val)} ${currentUnit === 'm' ? 'm' : 'ft'}`;
-  });
+  document.getElementById('final').textContent = Math.round(final) + ' 米';
+  document.getElementById('base').textContent = base + ' m';
+  document.getElementById('corrWt').textContent = wt>0?'+'+wt.toFixed(1):wt.toFixed(1);
+  document.getElementById('corrAlt').textContent = alt>0?'+'+alt.toFixed(1):alt.toFixed(1);
+  document.getElementById('corrTemp').textContent = temp>0?'+'+temp.toFixed(1):temp.toFixed(1);
+  document.getElementById('corrWind').textContent = wind>0?'+'+wind.toFixed(1):wind.toFixed(1);
+  document.getElementById('corrSlope').textContent = slope>0?'+'+slope.toFixed(1):slope.toFixed(1);
+  document.getElementById('corrVref').textContent = vref>0?'+'+vref.toFixed(1):vref.toFixed(1);
+  document.getElementById('totalCorr').textContent = total>0?'+'+total.toFixed(1):total.toFixed(1);
 }
 
-// 页面加载自动计算一次
 window.onload = calc;
 </script>
 </body>
